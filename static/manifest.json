@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Meet Copilot",
+  "version": "0.1.0",
+  "description": "Claude watches your active Google Meet through its live captions and pings you when it's your turn. No bot joins the call.",
+  "icons": { "128": "icon.png" },
+  "action": { "default_title": "Meet Copilot settings", "default_icon": "icon.png" },
+  "permissions": ["storage", "notifications"],
+  "host_permissions": ["https://meet.google.com/*", "https://api.anthropic.com/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    { "matches": ["https://meet.google.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "options_page": "options.html",
+  "commands": {
+    "ask": { "suggested_key": { "default": "Alt+Shift+A" }, "description": "Ask Claude for a suggestion now" },
+    "toggle": { "suggested_key": { "default": "Alt+Shift+H" }, "description": "Show or hide the overlay" }
+  }
+}

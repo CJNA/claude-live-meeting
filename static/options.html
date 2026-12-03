@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Meet Copilot settings</title>
+<style>
+  body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 620px; margin: 40px auto; padding: 0 20px; color: #18181b; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  p.sub { color: #71717a; margin-top: 0; }
+  label { display: block; font-weight: 600; margin-top: 18px; }
+  .hint { font-weight: 400; color: #71717a; font-size: 12px; }
+  input[type=text], input[type=password], input[type=number], textarea, select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d4d4d8; border-radius: 8px; font: inherit; margin-top: 4px; }
+  textarea { min-height: 120px; resize: vertical; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+  button { margin-top: 24px; padding: 8px 18px; border: 0; border-radius: 8px; background: #4f46e5; color: white; font: inherit; cursor: pointer; }
+  #saved { margin-left: 10px; color: #16a34a; }
+</style>
+</head>
+<body>
+  <h1>Meet Copilot</h1>
+  <p class="sub">Claude reads your Google Meet captions on this computer and pings you when it's your turn. No bot joins the call. The captions go only to the Claude API, using your key.</p>
+
+  <label>Anthropic API key <span class="hint">Stored only in this Chrome profile. Get one at https://platform.claude.com/settings/keys</span>
+    <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-...">
+  </label>
+
+  <label>Your name(s) <span class="hint">Comma-separated, as people say them. A mention pings you right away.</span>
+    <input id="names" type="text" placeholder="CJ, Chris">
+  </label>
+
+  <label>About you and your meetings <span class="hint">Your role, what you're working on, goals for this call. Claude uses this for replies.</span>
+    <textarea id="context" placeholder="I'm the eng lead for the payments migration. Current status: ..."></textarea>
+  </label>
+
+  <label>Model
+    <select id="model">
+      <option value="claude-opus-5-5">Claude Opus 5.5 (best replies)</option>
+      <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (faster)</option>
+      <option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest, cheapest)</option>
+    </select>
+  </label>
+
+  <label>Coaching check every (seconds) <span class="hint">Claude also looks in on its own at this interval. 0 turns it off.</span>
+    <input id="coachEverySec" type="number" min="0" step="15">
+  </label>
+
+  <label class="check"><input id="sound" type="checkbox"> Play a chime when it's your turn</label>
+  <label class="check"><input id="autoCaptions" type="checkbox"> Turn on Meet captions automatically</label>
+  <label class="check"><input id="hideMeetCaptions" type="checkbox"> Hide Meet's caption bar (still read in the background)</label>
+
+  <button id="save">Save</button><span id="saved"></span>
+  <script src="options.js"></script>
+</body>
+</html>
