@@ -1,5 +1,26 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { loadSettings, type AnalyzeRequest, type AnalyzeResponse, type NotifyRequest, type Settings, type Suggestion } from "./lib/types";
+import {
+  loadSettings,
+  type AnalyzeRequest, type AnalyzeResponse, type NotifyRequest, type Settings, type Suggestion, type SyncRequest, type SyncResponse,
+} from "./lib/types";
+
+// The Meeting Copilot bridge a Claude Code session runs (skill/mc).
+const BRIDGE = "http://127.0.0.1:47321";
+
+async function syncBridge(body: unknown): Promise<SyncResponse> {
+  try {
+    const res = await fetch(`${BRIDGE}/sync`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-meet-copilot": "1" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return { ok: false };
+    return { ok: true, ...(await res.json()) };
+  } catch {
+    return { ok: false }; // bridge not running: no session attached
+  }
+}
 
 const SUGGESTION_SCHEMA = {
   type: "object",
@@ -82,14 +103,14 @@ async function analyze(req: AnalyzeRequest): Promise<AnalyzeResponse> {
   }
 }
 
-chrome.runtime.onMessage.addListener((msg: AnalyzeRequest | NotifyRequest | { type: "openOptions" }, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((msg: AnalyzeRequest | SyncRequest | NotifyRequest, sender, sendResponse) => {
+  if (msg.type === "sync") {
+    syncBridge(msg.body).then(sendResponse);
+    return true;
+  }
   if (msg.type === "analyze") {
     analyze(msg).then(sendResponse, (e) => sendResponse({ ok: false, error: String(e) }));
     return true; // async response
-  }
-  if (msg.type === "openOptions") {
-    chrome.runtime.openOptionsPage();
-    return false;
   }
   if (msg.type === "notify") {
     chrome.notifications.create(`meet-${Date.now()}`, {

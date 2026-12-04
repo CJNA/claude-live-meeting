@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Meet Copilot settings</title>
+<title>Meeting Copilot settings</title>
 <style>
   body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 620px; margin: 40px auto; padding: 0 20px; color: #18181b; }
   h1 { font-size: 20px; margin-bottom: 4px; }
@@ -17,14 +17,15 @@
 </style>
 </head>
 <body>
-  <h1>Meet Copilot</h1>
-  <p class="sub">Claude reads your Google Meet captions on this computer and pings you when it's your turn. No bot joins the call. The captions go only to the Claude API, using your key.</p>
+  <h1>Meeting Copilot</h1>
+  <p class="sub">Reads your Google Meet or Zoom (web) captions on this computer and pings you with a reply when it's your turn. No bot joins the call.</p>
+  <p class="sub"><b>Best:</b> type <code>/mc</code> in the Claude Code session that knows the work. Captions then go to that session through a bridge on 127.0.0.1, and its replies show on the overlay. <b>Fallback:</b> with no session attached, an API key below lets the extension ask the Claude API directly.</p>
 
-  <label>Anthropic API key <span class="hint">Stored only in this Chrome profile. Get one at https://platform.claude.com/settings/keys</span>
+  <label>Anthropic API key (optional) <span class="hint">Used only when no Claude Code session is attached. Stored only in this Chrome profile. Get one at https://platform.claude.com/settings/keys</span>
     <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-...">
   </label>
 
-  <label>Your name(s) <span class="hint">Comma-separated, as people say them. A mention pings you right away.</span>
+  <label>Your name(s) <span class="hint">Comma-separated, as people say them and as Zoom shows you. A mention pings you right away.</span>
     <input id="names" type="text" placeholder="CJ, Chris">
   </label>
 
@@ -32,7 +33,7 @@
     <textarea id="context" placeholder="I'm the eng lead for the payments migration. Current status: ..."></textarea>
   </label>
 
-  <label>Model
+  <label>Model <span class="hint">For the API fallback</span>
     <select id="model">
       <option value="claude-opus-5-5">Claude Opus 5.5 (best replies)</option>
       <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (faster)</option>
@@ -40,13 +41,13 @@
     </select>
   </label>
 
-  <label>Coaching check every (seconds) <span class="hint">Claude also looks in on its own at this interval. 0 turns it off.</span>
+  <label>Coaching check every (seconds) <span class="hint">API fallback only: Claude also looks in on its own at this interval. 0 turns it off.</span>
     <input id="coachEverySec" type="number" min="0" step="15">
   </label>
 
   <label class="check"><input id="sound" type="checkbox"> Play a chime when it's your turn</label>
   <label class="check"><input id="autoCaptions" type="checkbox"> Turn on Meet captions automatically</label>
-  <label class="check"><input id="hideMeetCaptions" type="checkbox"> Hide Meet's caption bar (still read in the background)</label>
+  <label class="check"><input id="hideMeetCaptions" type="checkbox"> Hide the meeting's caption bar (still read in the background)</label>
 
   <button id="save">Save</button><span id="saved"></span>
   <script src="options.js"></script>

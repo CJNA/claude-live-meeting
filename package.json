@@ -1,14 +1,15 @@
 {
-  "name": "meet-copilot",
-  "version": "0.1.0",
+  "name": "meeting-copilot",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Chrome extension: Claude watches your active Google Meet through its live captions and pings you when you need to respond. No bot joins the call.",
+  "description": "Chrome extension + Claude Code skill: your Claude session watches your Google Meet or Zoom call through its live captions and pings you with a reply when it's your turn. No bot joins the call.",
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types test/*.test.ts"
+    "test": "node --test test/*.test.ts",
+    "install-skill": "sh scripts/install-skill.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0"

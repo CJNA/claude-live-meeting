@@ -57,3 +57,8 @@ test("statements and the user's own lines don't trigger", () => {
   assert.equal(detectTrigger({ speaker: "Sam", text: "the deploy is done" }, ["CJ"]), null);
   assert.equal(detectTrigger({ speaker: "You", text: "CJ here, any questions?" }, ["CJ"]), null);
 });
+
+test("Zoom shows your own name: it counts as you", () => {
+  assert.equal(detectTrigger({ speaker: "CJ Na", text: "any questions?" }, ["CJ Na", "CJ"]), null);
+  assert.equal(detectTrigger({ speaker: "CJ (Me)", text: "any questions?" }, ["CJ"]), null);
+});

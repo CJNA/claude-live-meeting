@@ -74,16 +74,20 @@ const HTML = `
   </div>
 </div>`;
 
+/** Who answers: a Claude Code session via the local bridge, the Claude API, or nobody yet. */
+export type Mode = "session" | "api" | "none";
+const MODE_LABEL: Record<Mode, string> = { session: "Claude Code session", api: "Claude API", none: "type /mc in Claude Code" };
+
 export interface OverlayHandlers {
   onAsk: () => void;
-  onOpenOptions: () => void;
 }
 
 export class Overlay {
   private host = document.createElement("div");
   private $: <T extends HTMLElement = HTMLElement>(sel: string) => T;
-  private needsKey = false;
-  private statusText = "Starting…";
+  private mode: Mode = "none";
+  private lines = 0;
+  private captionsOff: string | null = null;
 
   constructor(private h: OverlayHandlers) {
     const shadow = this.host.attachShadow({ mode: "closed" });
@@ -92,7 +96,7 @@ export class Overlay {
     if (!/Mac/.test(navigator.userAgent)) this.$("kbd").textContent = "Ctrl↵";
     document.documentElement.append(this.host);
 
-    this.$(".ask").addEventListener("click", () => (this.needsKey ? h.onOpenOptions() : h.onAsk()));
+    this.$(".ask").addEventListener("click", () => h.onAsk());
     this.$(".hide").addEventListener("click", () => this.toggle());
     this.$(".x").addEventListener("click", () => this.dismiss());
     this.$(".copy").addEventListener("click", () => {
@@ -108,7 +112,7 @@ export class Overlay {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
       e.preventDefault();
       e.stopPropagation();
-      this.needsKey ? this.h.onOpenOptions() : this.h.onAsk();
+      this.h.onAsk();
     } else if (e.key === "Escape" && !this.$(".card").classList.contains("hidden")) {
       this.dismiss();
     }
@@ -137,30 +141,38 @@ export class Overlay {
     });
   }
 
-  setNeedsKey(needs: boolean) {
-    this.needsKey = needs;
-    this.$(".ask").firstChild!.textContent = needs ? "Set API key" : "Ask";
+  setMode(mode: Mode) {
+    this.mode = mode;
     this.renderStatus();
   }
 
-  setStatus(kind: "listening" | "captions-off", lines = 0) {
-    const dot = this.$(".dot");
-    dot.className = `dot ${kind === "listening" ? "live" : "warn"}`;
-    this.statusText =
-      kind === "listening"
-        ? `Listening · ${lines} caption ${lines === 1 ? "line" : "lines"}`
-        : "Captions are off. Press C in Meet to turn them on.";
+  setStatus(s: { lines: number } | { captionsOff: string }) {
+    if ("lines" in s) { this.lines = s.lines; this.captionsOff = null; }
+    else this.captionsOff = s.captionsOff;
     this.renderStatus();
   }
+
+  private thinking = false;
 
   private renderStatus() {
-    this.$(".status").textContent = this.needsKey ? "Add your API key in options to get suggestions" : this.statusText;
+    if (this.thinking) return;
+    const dot = this.$(".dot");
+    const el = this.$(".status");
+    if (this.captionsOff) {
+      dot.className = "dot warn";
+      el.textContent = this.captionsOff;
+      return;
+    }
+    dot.className = `dot ${this.mode === "none" ? "warn" : "live"}`;
+    el.textContent = `Listening · ${this.lines} ${this.lines === 1 ? "line" : "lines"} · ${MODE_LABEL[this.mode]}`;
+    el.title = this.mode === "none" ? "Type /mc in a Claude Code session, or add an API key in options" : "";
   }
 
-  setThinking(on: boolean) {
+  setThinking(on: boolean, label = "Thinking…") {
+    this.thinking = on;
     const s = this.$(".status");
     s.classList.toggle("shimmer", on);
-    if (on) s.textContent = "Thinking…";
+    if (on) s.textContent = label;
     else this.renderStatus();
   }
 
