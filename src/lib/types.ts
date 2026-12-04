@@ -55,6 +55,15 @@ export type AnalyzeResponse =
   | { ok: true; suggestion: Suggestion }
   | { ok: false; error: string };
 
+export type SyncResponse =
+  | { ok: true; attached: boolean; cursor: number; lines: number; suggestions: (Suggestion & { seq: number })[] }
+  | { ok: false };
+
+export interface SyncRequest {
+  type: "sync";
+  body: unknown;
+}
+
 export interface NotifyRequest {
   type: "notify";
   title: string;

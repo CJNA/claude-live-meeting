@@ -86,8 +86,12 @@ export class Transcript {
   get lastUpdate() { return this.items.at(-1)?.updatedAt ?? 0; }
 }
 
-const SELF = new Set(["you", "your presentation"]);
-export const isSelf = (speaker: string) => SELF.has(speaker.trim().toLowerCase());
+// Meet labels your own captions "You"; Zoom uses your display name.
+const SELF = new Set(["you", "your presentation", "me"]);
+export const isSelf = (speaker: string, names: string[] = []) => {
+  const s = speaker.trim().toLowerCase().replace(/\s*\((me|you|host)\)\s*$/g, "");
+  return SELF.has(s) || names.some((n) => n.trim() && s === n.trim().toLowerCase());
+};
 
 const DIRECT = [
   /\bwhat do you think\b/i,
@@ -104,7 +108,7 @@ const DIRECT = [
  * Claude decides whether it's actually for the user.
  */
 export function detectTrigger(u: Pick<Utterance, "speaker" | "text">, names: string[]): Trigger | null {
-  if (isSelf(u.speaker)) return null;
+  if (isSelf(u.speaker, names)) return null;
   const text = u.text;
   for (const name of names) {
     const n = name.trim();

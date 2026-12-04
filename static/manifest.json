@@ -1,15 +1,22 @@
 {
   "manifest_version": 3,
-  "name": "Meet Copilot",
-  "version": "0.1.0",
-  "description": "Claude watches your active Google Meet through its live captions and pings you when it's your turn. No bot joins the call.",
+  "name": "Meeting Copilot",
+  "version": "0.2.0",
+  "description": "Claude watches your Google Meet or Zoom call through its live captions and pings you with a reply when it's your turn. No bot joins the call.",
   "icons": { "128": "icon.png" },
-  "action": { "default_title": "Meet Copilot settings", "default_icon": "icon.png" },
+  "action": { "default_title": "Meeting Copilot settings", "default_icon": "icon.png" },
   "permissions": ["storage", "notifications"],
-  "host_permissions": ["https://meet.google.com/*", "https://api.anthropic.com/*"],
+  "host_permissions": [
+    "https://meet.google.com/*",
+    "https://zoom.us/wc/*",
+    "https://*.zoom.us/wc/*",
+    "https://api.anthropic.com/*",
+    "http://127.0.0.1/*"
+  ],
   "background": { "service_worker": "background.js", "type": "module" },
   "content_scripts": [
-    { "matches": ["https://meet.google.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+    { "matches": ["https://meet.google.com/*"], "js": ["content.js"], "run_at": "document_idle" },
+    { "matches": ["https://zoom.us/wc/*", "https://*.zoom.us/wc/*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": true }
   ],
   "options_page": "options.html",
   "commands": {
